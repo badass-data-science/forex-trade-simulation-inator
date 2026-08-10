@@ -321,6 +321,29 @@ lookups (swap rates, InfluxDB, broker APIs), and model-registry/experiment-
 tracking glue (e.g. MLflow). Those are consumer-side concerns, not
 simulator concerns.
 
+## Generality beyond forex
+
+Despite the name, the core P&L/backtest math is asset-agnostic — plain
+percentage returns and raw price units, with no pip, lot-size, or leverage
+conventions anywhere. `position_size_from_realized_volatility` and all of
+`portfolio.py` (Sharpe, drawdown, correlation, weighted combination) are
+standard cross-asset portfolio math.
+
+The one genuinely FX-specific piece is the swap/rollover model:
+`count_rollovers_crossed` and the swap-cost logic in `backtest.py` hardcode
+a 5pm America/New_York, DST-aware daily boundary (the standard FX/CFD
+broker overnight-swap convention) as constants, not parameters; `portfolio.
+bucket_trades_by_day` uses that same timezone as its "trading day"
+boundary. Reusing this simulator for an instrument with a different session
+convention (exchange trading hours, a 24/7 crypto venue with no swap
+concept at all) would mean changing those hardcoded constants, not just
+swapping in different input data.
+
+Also note "rollover" here means the FX nightly swap charge, not a futures
+contract-to-contract rollover — the two share a name but not a mechanism,
+so don't reach for `count_rollovers_crossed`/`flatten_before_rollover`
+expecting futures-style contract rolling.
+
 ## License
 
 MIT — see `LICENSE`.

@@ -48,6 +48,22 @@ directly, alongside its own `forex_strategy.backtest.predicted_classes_to_positi
   convenient — that convenience is exactly what re-introduces the coupling
   this repo exists to avoid.
 
+## Forex-specific vs. generalizable
+
+The core `simulate_trades` P&L/cost math is asset-agnostic (plain
+percentages, no pip/lot-size/leverage conventions) and could plausibly back
+other instruments. The swap/rollover model is the exception: it hardcodes a
+5pm America/New_York, DST-aware daily boundary as constants
+(`_ROLLOVER_HOUR_NY`, `_NY_TZ` in `backtest.py`; the same timezone again in
+`portfolio.bucket_trades_by_day`'s day-boundary), not as parameters. If this
+repo ever needs to support a different session/rollover convention, expect
+to parameterize those constants rather than assume they generalize as-is.
+
+Also: "rollover" here is the FX nightly swap charge, not a futures
+contract-to-contract rollover. Don't conflate the two if extending this
+code toward other asset classes — `count_rollovers_crossed` and
+`flatten_before_rollover` model the former only.
+
 ## Conventions
 
 - Update `CHANGELOG.md` (Keep a Changelog format) under `[Unreleased]` for
