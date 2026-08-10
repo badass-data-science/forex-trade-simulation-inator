@@ -54,7 +54,9 @@ class BacktestResult:
 
 
 def position_size_from_realized_volatility(
-    realized_volatility: np.ndarray, target_volatility: float, max_size: float = 1.0,
+    realized_volatility: np.ndarray,
+    target_volatility: float,
+    max_size: float = 1.0,
 ) -> np.ndarray:
     """Standard inverse-volatility-targeting: size = clip(target_volatility /
     realized_volatility, 0, max_size). Scales a trade down when recent realized
@@ -136,9 +138,7 @@ def simulate_trades(
     """
     n = len(positions)
     if not (len(long_raw_return_pct) == len(short_raw_return_pct) == len(spread) == len(price) == n):
-        raise ValueError(
-            "positions/long_raw_return_pct/short_raw_return_pct/spread/price must all be the same length"
-        )
+        raise ValueError("positions/long_raw_return_pct/short_raw_return_pct/spread/price must all be the same length")
 
     if position_size is None:
         position_size = np.ones(n)
@@ -147,8 +147,9 @@ def simulate_trades(
     elif np.any(position_size < 0):
         raise ValueError("position_size must be non-negative")
 
-    needs_timestamps = long_swap_cost_pct_per_night != 0.0 or short_swap_cost_pct_per_night != 0.0 \
-        or flatten_before_rollover
+    needs_timestamps = (
+        long_swap_cost_pct_per_night != 0.0 or short_swap_cost_pct_per_night != 0.0 or flatten_before_rollover
+    )
     if needs_timestamps and (entry_timestamp is None or long_exit_timestamp is None or short_exit_timestamp is None):
         raise ValueError(
             "entry_timestamp, long_exit_timestamp, and short_exit_timestamp are required when "
@@ -158,15 +159,20 @@ def simulate_trades(
     if needs_timestamps and not (
         len(entry_timestamp) == len(long_exit_timestamp) == len(short_exit_timestamp) == n  # type: ignore[arg-type]
     ):
-        raise ValueError("entry_timestamp/long_exit_timestamp/short_exit_timestamp must be the same length as positions")
+        raise ValueError(
+            "entry_timestamp/long_exit_timestamp/short_exit_timestamp must be the same length as positions"
+        )
 
     raw_return_pct = np.where(positions > 0, long_raw_return_pct, short_raw_return_pct)
 
     if needs_timestamps:
         exit_timestamp = np.where(positions > 0, long_exit_timestamp, short_exit_timestamp)  # type: ignore[arg-type]
-        n_rollovers = np.array([
-            count_rollovers_crossed(e, x) for e, x in zip(entry_timestamp, exit_timestamp)  # type: ignore[arg-type]
-        ])
+        n_rollovers = np.array(
+            [
+                count_rollovers_crossed(e, x)  # type: ignore[arg-type]
+                for e, x in zip(entry_timestamp, exit_timestamp, strict=True)  # type: ignore[arg-type]
+            ]
+        )
     else:
         n_rollovers = np.zeros(n, dtype=int)
 

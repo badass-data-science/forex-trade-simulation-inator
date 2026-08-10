@@ -93,7 +93,7 @@ def pairwise_correlation(daily_pnl_by_pair: dict[str, pd.Series]) -> pd.DataFram
     instruments are effectively making the same bet.
     """
     all_dates = sorted(set().union(*(series.index for series in daily_pnl_by_pair.values())))
-    aligned = pd.DataFrame({
-        pair: series.reindex(all_dates, fill_value=0.0) for pair, series in daily_pnl_by_pair.items()
-    })
+    aligned = pd.DataFrame(
+        {pair: series.reindex(all_dates, fill_value=0.0) for pair, series in daily_pnl_by_pair.items()}
+    )
     return aligned.corr()

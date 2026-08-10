@@ -1,23 +1,51 @@
 # forex-trade-simulation-inator
 
+[![CI](https://github.com/badass-data-science/forex-trade-simulation-inator/actions/workflows/ci.yml/badge.svg)](https://github.com/badass-data-science/forex-trade-simulation-inator/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python >= 3.11](https://img.shields.io/badge/python-%3E%3D3.11-blue.svg)](pyproject.toml)
+[![Checked with mypy](https://img.shields.io/badge/mypy-strict-blue.svg)](https://mypy-lang.org/)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+
 A cost-aware trade backtest simulator, deliberately isolated from any
 particular model, training pipeline, or data source.
 
 ## Status
 
 Extracted from a sibling project (`forex-strategy`, part of a longer-running
-forex pair-screening investigation) — `trade_simulator/backtest.py` and
-`trade_simulator/portfolio.py` are the real, in-use simulator code, not a
-placeholder.
+forex pair-screening investigation) — `src/trade_simulator/backtest.py` and
+`src/trade_simulator/portfolio.py` are the real, in-use simulator code, not
+a placeholder.
 
 ## Installation
 
 ```
-uv sync --all-extras   # or: pip install -e ".[dev]"
+pip install -e ".[dev]"
 ```
 
 Requires Python >= 3.11. No credentials, network access, or external
 services needed to install, run, or test.
+
+## Development
+
+```
+pytest                        # run the test suite (36 tests)
+ruff check .                  # lint
+ruff format --check .         # formatting check (drop --check to auto-format)
+mypy src/trade_simulator      # strict static type checking
+```
+
+All four run in CI (`.github/workflows/ci.yml`) on every push/PR, across
+Python 3.11-3.13. `pyproject.toml` is the single source of truth for lint
+(`[tool.ruff]`) and type-checking (`[tool.mypy]`, run in `strict` mode)
+configuration.
+
+Optionally, install [pre-commit](https://pre-commit.com/) hooks to run
+`ruff check --fix`, `ruff format`, and `mypy` automatically before each
+commit:
+
+```
+pre-commit install
+```
 
 ## Usage
 
@@ -162,7 +190,9 @@ A `dataclasses.dataclass` with these fields:
 from trade_simulator.backtest import position_size_from_realized_volatility
 
 sizes = position_size_from_realized_volatility(
-    realized_volatility, target_volatility, max_size=1.0,
+    realized_volatility,
+    target_volatility,
+    max_size=1.0,
 )
 ```
 
@@ -203,7 +233,7 @@ callers won't need to call it directly.
 
 ### Portfolio-level analysis
 
-`trade_simulator/portfolio.py` answers the question that a single
+`src/trade_simulator/portfolio.py` answers the question that a single
 instrument's backtest raises: what happens trading several validated
 instruments at once? Do their trades cluster on the same days (shared
 risk) or spread out (real diversification)?
@@ -306,10 +336,10 @@ it's handed. Translating a specific model's output into a `positions` array
 is the calling code's job, not this repo's.
 
 In scope:
-- Single-instrument trade simulation (`trade_simulator/backtest.py`):
+- Single-instrument trade simulation (`src/trade_simulator/backtest.py`):
   entries/exits, spread cost, optional swap/rollover cost, position sizing —
   producing per-trade and aggregate P&L.
-- Portfolio-level analysis (`trade_simulator/portfolio.py`) across multiple
+- Portfolio-level analysis (`src/trade_simulator/portfolio.py`) across multiple
   instruments: bucketing per-trade P&L into daily P&L, Sharpe ratio, max
   drawdown, and pairwise correlation between instruments' daily P&L (the
   diversification signature).

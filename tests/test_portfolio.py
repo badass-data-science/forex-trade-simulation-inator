@@ -38,7 +38,7 @@ def test_bucket_trades_by_day_empty_input():
 
 
 def test_bucket_trades_by_day_rejects_mismatched_lengths():
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="same length"):
         bucket_trades_by_day(np.array([1.0, 2.0]), np.array([1.0]))
 
 
@@ -47,7 +47,8 @@ def test_combine_portfolio_daily_pnl_weights_and_unions_dates():
     pair_b = pd.Series([4.0], index=[datetime.date(2024, 1, 2)])
 
     combined = combine_portfolio_daily_pnl(
-        {"A": pair_a, "B": pair_b}, weights={"A": 0.5, "B": 0.5},
+        {"A": pair_a, "B": pair_b},
+        weights={"A": 0.5, "B": 0.5},
     )
 
     # Day 1: only A traded (weighted 0.5 * 10 = 5.0); B contributes 0 that day.
@@ -58,7 +59,7 @@ def test_combine_portfolio_daily_pnl_weights_and_unions_dates():
 
 def test_combine_portfolio_daily_pnl_rejects_missing_weight():
     pair_a = pd.Series([1.0], index=[datetime.date(2024, 1, 1)])
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="weights missing entries for"):
         combine_portfolio_daily_pnl({"A": pair_a}, weights={})
 
 
