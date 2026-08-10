@@ -11,8 +11,8 @@ full design rationale.
 
 ## Current status
 
-The extraction is done. `trade_simulator/backtest.py` and
-`trade_simulator/portfolio.py` were pulled out of a sibling project's
+The extraction is done. `src/trade_simulator/backtest.py` and
+`src/trade_simulator/portfolio.py` were pulled out of a sibling project's
 `forex_strategy.backtest`/`forex_strategy.portfolio` modules (a cost-aware
 trade simulator originally built inside a longer-running forex
 pair-screening investigation), with `count_rollovers_crossed` copied in as a
@@ -54,7 +54,7 @@ The core `simulate_trades` P&L/cost math is asset-agnostic (plain
 percentages, no pip/lot-size/leverage conventions) and could plausibly back
 other instruments. The swap/rollover model is the exception: it hardcodes a
 5pm America/New_York, DST-aware daily boundary as constants
-(`_ROLLOVER_HOUR_NY`, `_NY_TZ` in `backtest.py`; the same timezone again in
+(`_ROLLOVER_HOUR_NY`, `_NY_TZ` in `src/trade_simulator/backtest.py`; the same timezone again in
 `portfolio.bucket_trades_by_day`'s day-boundary), not as parameters. If this
 repo ever needs to support a different session/rollover convention, expect
 to parameterize those constants rather than assume they generalize as-is.
@@ -63,6 +63,18 @@ Also: "rollover" here is the FX nightly swap charge, not a futures
 contract-to-contract rollover. Don't conflate the two if extending this
 code toward other asset classes — `count_rollovers_crossed` and
 `flatten_before_rollover` model the former only.
+
+## Layout
+
+`src/trade_simulator/` (a src layout, not a flat layout) holds the
+importable package; `tests/` sits outside it at the repo root. The import
+name (`trade_simulator`) is unaffected by this — `from trade_simulator.
+backtest import simulate_trades` works the same either way once the
+package is installed (editable or otherwise). The src layout exists so
+`pytest`/`mypy` exercise the installed distribution rather than silently
+falling back to importing the working-tree directory when run from the
+repo root — a flat layout can mask packaging bugs (missing files, a stale
+build) that this layout forces you to catch.
 
 ## Conventions
 

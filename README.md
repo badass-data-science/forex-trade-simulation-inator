@@ -6,9 +6,9 @@ particular model, training pipeline, or data source.
 ## Status
 
 Extracted from a sibling project (`forex-strategy`, part of a longer-running
-forex pair-screening investigation) — `trade_simulator/backtest.py` and
-`trade_simulator/portfolio.py` are the real, in-use simulator code, not a
-placeholder.
+forex pair-screening investigation) — `src/trade_simulator/backtest.py` and
+`src/trade_simulator/portfolio.py` are the real, in-use simulator code, not
+a placeholder.
 
 ## Installation
 
@@ -203,7 +203,7 @@ callers won't need to call it directly.
 
 ### Portfolio-level analysis
 
-`trade_simulator/portfolio.py` answers the question that a single
+`src/trade_simulator/portfolio.py` answers the question that a single
 instrument's backtest raises: what happens trading several validated
 instruments at once? Do their trades cluster on the same days (shared
 risk) or spread out (real diversification)?
@@ -306,10 +306,10 @@ it's handed. Translating a specific model's output into a `positions` array
 is the calling code's job, not this repo's.
 
 In scope:
-- Single-instrument trade simulation (`trade_simulator/backtest.py`):
+- Single-instrument trade simulation (`src/trade_simulator/backtest.py`):
   entries/exits, spread cost, optional swap/rollover cost, position sizing —
   producing per-trade and aggregate P&L.
-- Portfolio-level analysis (`trade_simulator/portfolio.py`) across multiple
+- Portfolio-level analysis (`src/trade_simulator/portfolio.py`) across multiple
   instruments: bucketing per-trade P&L into daily P&L, Sharpe ratio, max
   drawdown, and pairwise correlation between instruments' daily P&L (the
   diversification signature).
