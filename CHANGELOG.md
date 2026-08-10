@@ -44,3 +44,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   root) to a src layout (`src/trade_simulator/`), and updated
   `pyproject.toml`'s wheel/sdist build targets and mypy config to match.
   The import name (`trade_simulator`) and its public API are unchanged.
+- README installation instructions switched from `uv sync` to
+  `pip install -e ".[dev]"`.
+
+### Removed
+
+- `uv.lock` (now gitignored rather than tracked) — installation no longer
+  documents `uv`, so there is no longer a reason to keep this repo's own
+  lockfile in version control.
