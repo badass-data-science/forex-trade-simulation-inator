@@ -32,6 +32,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (Homepage/Repository/Changelog/Issues), plus an explicit
   `[tool.hatch.build.targets.sdist]` include list so the source
   distribution ships only package/test/doc files, not local dev cruft.
+- `.github/workflows/ci.yml`: GitHub Actions workflow running `ruff check`,
+  `ruff format --check`, `mypy` (strict), and `pytest` on every push/PR,
+  across Python 3.11/3.12/3.13.
+- `.pre-commit-config.yaml`: optional local pre-commit hooks running
+  `ruff check --fix`, `ruff format`, and `mypy` before each commit.
+- README "Development" section documenting the lint/format/type-check/test
+  commands and pre-commit setup, plus CI/license/Python-version/mypy/ruff
+  badges.
+- `[tool.ruff.lint]` rule selection (`E`, `W`, `F`, `I`, `UP`, `B`, `C4`,
+  `SIM`, `N`, `ARG`, `PT`, `PIE`, `PERF`, `RUF`) beyond the previous
+  line-length-only config, plus `ruff format` as the enforced formatter.
 
 ### Changed
 
@@ -46,6 +57,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   The import name (`trade_simulator`) and its public API are unchanged.
 - README installation instructions switched from `uv sync` to
   `pip install -e ".[dev]"`.
+- `[tool.mypy]` set to `strict = true` (previously only
+  `ignore_missing_imports`/`warn_unused_ignores`); codebase already passed
+  cleanly under strict mode, so this is a config tightening with no source
+  changes needed beyond two `zip()`/comprehension type-ignore placements
+  moved to the lines mypy actually attributes the error to (see below).
+- Reformatted all of `src/` and `tests/` with `ruff format` (cosmetic only)
+  and applied the new `[tool.ruff.lint]` rule set's two fixes: added
+  `strict=True` to a bare `zip()` call in
+  `src/trade_simulator/backtest.py`, and `match=` arguments on two
+  `pytest.raises(ValueError)` calls in `tests/test_portfolio.py`.
 
 ### Removed
 

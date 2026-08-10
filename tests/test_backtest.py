@@ -99,8 +99,11 @@ def test_simulate_trades_all_flat_reports_zero_trades_without_dividing_by_zero()
 def test_simulate_trades_rejects_mismatched_lengths():
     with pytest.raises(ValueError, match="same length"):
         simulate_trades(
-            np.array([1, 0]), np.array([0.1]), np.array([0.1]),
-            np.array([0.0002, 0.0002]), np.array([1.1, 1.1]),
+            np.array([1, 0]),
+            np.array([0.1]),
+            np.array([0.1]),
+            np.array([0.0002, 0.0002]),
+            np.array([1.1, 1.1]),
         )
 
 
@@ -133,7 +136,12 @@ def test_simulate_trades_position_size_scales_pnl_and_cost_proportionally():
 
     full_size = simulate_trades(positions, pd_lead_pct, pd_lead_pct, spread, price)
     half_size = simulate_trades(
-        positions, pd_lead_pct, pd_lead_pct, spread, price, position_size=np.array([0.5, 0.5]),
+        positions,
+        pd_lead_pct,
+        pd_lead_pct,
+        spread,
+        price,
+        position_size=np.array([0.5, 0.5]),
     )
 
     assert half_size.gross_pnl_pct == pytest.approx(full_size.gross_pnl_pct * 0.5)
@@ -144,8 +152,11 @@ def test_simulate_trades_position_size_scales_pnl_and_cost_proportionally():
 def test_simulate_trades_rejects_mismatched_position_size_length():
     with pytest.raises(ValueError, match="position_size"):
         simulate_trades(
-            np.array([1, 0]), np.array([0.1, 0.2]), np.array([0.1, 0.2]),
-            np.array([0.0002, 0.0002]), np.array([1.1, 1.1]),
+            np.array([1, 0]),
+            np.array([0.1, 0.2]),
+            np.array([0.1, 0.2]),
+            np.array([0.0002, 0.0002]),
+            np.array([1.1, 1.1]),
             position_size=np.array([1.0]),
         )
 
@@ -158,8 +169,11 @@ def test_simulate_trades_rejects_negative_position_size():
     pricing quietly."""
     with pytest.raises(ValueError, match="non-negative"):
         simulate_trades(
-            np.array([1, -1]), np.array([0.1, 0.2]), np.array([0.1, 0.2]),
-            np.array([0.0002, 0.0002]), np.array([1.1, 1.1]),
+            np.array([1, -1]),
+            np.array([0.1, 0.2]),
+            np.array([0.1, 0.2]),
+            np.array([0.0002, 0.0002]),
+            np.array([1.1, 1.1]),
             position_size=np.array([1.0, -0.5]),
         )
 
@@ -173,8 +187,14 @@ def test_simulate_trades_charges_swap_only_when_a_rollover_is_crossed():
     exit_ = np.array([_ts(2024, 1, 10, 15, 0), _ts(2024, 1, 10, 20, 0)])  # row 0: no rollover, row 1: one rollover
 
     result = simulate_trades(
-        positions, pd_lead_pct, pd_lead_pct, spread, price,
-        entry_timestamp=entry, long_exit_timestamp=exit_, short_exit_timestamp=exit_,
+        positions,
+        pd_lead_pct,
+        pd_lead_pct,
+        spread,
+        price,
+        entry_timestamp=entry,
+        long_exit_timestamp=exit_,
+        short_exit_timestamp=exit_,
         long_swap_cost_pct_per_night=0.05,
     )
 
@@ -185,7 +205,11 @@ def test_simulate_trades_charges_swap_only_when_a_rollover_is_crossed():
 def test_simulate_trades_requires_timestamps_for_swap_cost():
     with pytest.raises(ValueError, match="entry_timestamp"):
         simulate_trades(
-            np.array([1]), np.array([0.1]), np.array([0.1]), np.array([0.0]), np.array([1.1]),
+            np.array([1]),
+            np.array([0.1]),
+            np.array([0.1]),
+            np.array([0.0]),
+            np.array([1.1]),
             long_swap_cost_pct_per_night=0.05,
         )
 
@@ -193,7 +217,11 @@ def test_simulate_trades_requires_timestamps_for_swap_cost():
 def test_simulate_trades_requires_timestamps_for_flatten_before_rollover():
     with pytest.raises(ValueError, match="entry_timestamp"):
         simulate_trades(
-            np.array([1]), np.array([0.1]), np.array([0.1]), np.array([0.0]), np.array([1.1]),
+            np.array([1]),
+            np.array([0.1]),
+            np.array([0.1]),
+            np.array([0.0]),
+            np.array([1.1]),
             flatten_before_rollover=True,
         )
 
@@ -207,9 +235,16 @@ def test_simulate_trades_flatten_before_rollover_skips_crossing_trades_instead_o
     exit_ = np.array([_ts(2024, 1, 10, 15, 0), _ts(2024, 1, 10, 20, 0)])  # row 0: no rollover, row 1: one rollover
 
     result = simulate_trades(
-        positions, pd_lead_pct, pd_lead_pct, spread, price,
-        entry_timestamp=entry, long_exit_timestamp=exit_, short_exit_timestamp=exit_,
-        long_swap_cost_pct_per_night=0.05, flatten_before_rollover=True,
+        positions,
+        pd_lead_pct,
+        pd_lead_pct,
+        spread,
+        price,
+        entry_timestamp=entry,
+        long_exit_timestamp=exit_,
+        short_exit_timestamp=exit_,
+        long_swap_cost_pct_per_night=0.05,
+        flatten_before_rollover=True,
     )
 
     assert result.n_trades == 1  # row 1 was flattened, not held through the rollover
@@ -226,9 +261,16 @@ def test_simulate_trades_charges_the_long_rate_for_a_long_only_position():
     exit_ = np.array([_ts(2024, 1, 10, 20, 0), _ts(2024, 1, 10, 20, 0)])  # both cross one rollover
 
     result = simulate_trades(
-        positions, pd_lead_pct, pd_lead_pct, spread, price,
-        entry_timestamp=entry, long_exit_timestamp=exit_, short_exit_timestamp=exit_,
-        long_swap_cost_pct_per_night=0.05, short_swap_cost_pct_per_night=999.0,  # would blow up cost if misapplied
+        positions,
+        pd_lead_pct,
+        pd_lead_pct,
+        spread,
+        price,
+        entry_timestamp=entry,
+        long_exit_timestamp=exit_,
+        short_exit_timestamp=exit_,
+        long_swap_cost_pct_per_night=0.05,
+        short_swap_cost_pct_per_night=999.0,  # would blow up cost if misapplied
     )
 
     assert result.cost_pct == pytest.approx(0.10)  # 2 rows * 0.05, the long rate only
@@ -243,9 +285,16 @@ def test_simulate_trades_charges_the_short_rate_for_a_short_only_position():
     exit_ = np.array([_ts(2024, 1, 10, 20, 0), _ts(2024, 1, 10, 20, 0)])
 
     result = simulate_trades(
-        positions, pd_lead_pct, pd_lead_pct, spread, price,
-        entry_timestamp=entry, long_exit_timestamp=exit_, short_exit_timestamp=exit_,
-        long_swap_cost_pct_per_night=999.0, short_swap_cost_pct_per_night=0.03,
+        positions,
+        pd_lead_pct,
+        pd_lead_pct,
+        spread,
+        price,
+        entry_timestamp=entry,
+        long_exit_timestamp=exit_,
+        short_exit_timestamp=exit_,
+        long_swap_cost_pct_per_night=999.0,
+        short_swap_cost_pct_per_night=0.03,
     )
 
     assert result.cost_pct == pytest.approx(0.06)  # 2 rows * 0.03, the short rate only
@@ -260,9 +309,16 @@ def test_simulate_trades_selects_swap_rate_per_row_for_mixed_long_and_short_posi
     exit_ = np.array([_ts(2024, 1, 10, 20, 0)] * 3)  # all cross one rollover
 
     result = simulate_trades(
-        positions, pd_lead_pct, pd_lead_pct, spread, price,
-        entry_timestamp=entry, long_exit_timestamp=exit_, short_exit_timestamp=exit_,
-        long_swap_cost_pct_per_night=0.05, short_swap_cost_pct_per_night=0.03,
+        positions,
+        pd_lead_pct,
+        pd_lead_pct,
+        spread,
+        price,
+        entry_timestamp=entry,
+        long_exit_timestamp=exit_,
+        short_exit_timestamp=exit_,
+        long_swap_cost_pct_per_night=0.05,
+        short_swap_cost_pct_per_night=0.03,
     )
 
     # row 0 (long): 0.05, row 1 (short): 0.03, row 2 (flat): excluded entirely
@@ -286,9 +342,16 @@ def test_simulate_trades_selects_exit_timestamp_matching_each_rows_own_side():
     short_exit = np.array([_ts(2024, 1, 10, 15, 0), _ts(2024, 1, 10, 20, 0)])
 
     result = simulate_trades(
-        positions, pd_lead_pct, pd_lead_pct, spread, price,
-        entry_timestamp=entry, long_exit_timestamp=long_exit, short_exit_timestamp=short_exit,
-        long_swap_cost_pct_per_night=0.05, short_swap_cost_pct_per_night=0.03,
+        positions,
+        pd_lead_pct,
+        pd_lead_pct,
+        spread,
+        price,
+        entry_timestamp=entry,
+        long_exit_timestamp=long_exit,
+        short_exit_timestamp=short_exit,
+        long_swap_cost_pct_per_night=0.05,
+        short_swap_cost_pct_per_night=0.03,
     )
 
     assert result.cost_pct == pytest.approx(0.05 + 0.03)  # row 0 charged long's rate, row 1 short's rate

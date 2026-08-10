@@ -44,16 +44,38 @@ Issues = "https://github.com/badass-data-science/forex-trade-simulation-inator/i
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-v"
+addopts = "-v --strict-markers --strict-config"
 
 [tool.ruff]
 line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # Pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "SIM",  # flake8-simplify
+    "N",    # pep8-naming
+    "ARG",  # flake8-unused-arguments
+    "PT",   # flake8-pytest-style
+    "PIE",  # flake8-pie
+    "PERF", # Perflint
+    "RUF",  # Ruff-specific rules
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["trade_simulator"]
 
 [tool.mypy]
 python_version = "3.11"
 mypy_path = "src"
+strict = true
 ignore_missing_imports = true
-warn_unused_ignores = true
 
 [build-system]
 requires = ["hatchling"]

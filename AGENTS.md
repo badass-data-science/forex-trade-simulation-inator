@@ -83,3 +83,10 @@ build) that this layout forces you to catch.
 - Prefer plain numpy/pandas inputs and outputs over project-specific types,
   so the simulator stays usable from any caller without needing to import
   this repo's internals to construct arguments.
+- Before committing, run `ruff check .`, `ruff format --check .`, `mypy
+  src/trade_simulator`, and `pytest` — all four are enforced in CI
+  (`.github/workflows/ci.yml`) on every push/PR, and any code change should
+  keep them passing (mypy runs in `strict` mode; see `[tool.mypy]` and
+  `[tool.ruff.lint]` in `pyproject.toml`). New/changed functions need type
+  hints on every parameter and return value to satisfy strict mode — there
+  is no partial-typing escape hatch here.

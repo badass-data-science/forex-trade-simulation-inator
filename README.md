@@ -1,5 +1,11 @@
 # forex-trade-simulation-inator
 
+[![CI](https://github.com/badass-data-science/forex-trade-simulation-inator/actions/workflows/ci.yml/badge.svg)](https://github.com/badass-data-science/forex-trade-simulation-inator/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python >= 3.11](https://img.shields.io/badge/python-%3E%3D3.11-blue.svg)](pyproject.toml)
+[![Checked with mypy](https://img.shields.io/badge/mypy-strict-blue.svg)](https://mypy-lang.org/)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+
 A cost-aware trade backtest simulator, deliberately isolated from any
 particular model, training pipeline, or data source.
 
@@ -18,6 +24,28 @@ pip install -e ".[dev]"
 
 Requires Python >= 3.11. No credentials, network access, or external
 services needed to install, run, or test.
+
+## Development
+
+```
+pytest                        # run the test suite (36 tests)
+ruff check .                  # lint
+ruff format --check .         # formatting check (drop --check to auto-format)
+mypy src/trade_simulator      # strict static type checking
+```
+
+All four run in CI (`.github/workflows/ci.yml`) on every push/PR, across
+Python 3.11-3.13. `pyproject.toml` is the single source of truth for lint
+(`[tool.ruff]`) and type-checking (`[tool.mypy]`, run in `strict` mode)
+configuration.
+
+Optionally, install [pre-commit](https://pre-commit.com/) hooks to run
+`ruff check --fix`, `ruff format`, and `mypy` automatically before each
+commit:
+
+```
+pre-commit install
+```
 
 ## Usage
 
@@ -162,7 +190,9 @@ A `dataclasses.dataclass` with these fields:
 from trade_simulator.backtest import position_size_from_realized_volatility
 
 sizes = position_size_from_realized_volatility(
-    realized_volatility, target_volatility, max_size=1.0,
+    realized_volatility,
+    target_volatility,
+    max_size=1.0,
 )
 ```
 
