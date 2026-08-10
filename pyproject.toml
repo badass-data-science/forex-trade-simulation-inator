@@ -1,8 +1,29 @@
 [project]
 name = "trade-simulator"
-version = "0.1.0"
+version = "0.0.1"
 description = "A cost-aware trade backtest simulator, decoupled from any specific model, training pipeline, or data source."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
+authors = [
+    { name = "Emily Marie Williams", email = "badassdatascience@gmail.com" },
+]
+keywords = ["forex", "trading", "backtest", "simulation", "finance", "quantitative-finance"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
 dependencies = [
     "numpy>=1.26",
     "pandas>=2.0",
@@ -14,6 +35,12 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.10",
 ]
+
+[project.urls]
+Homepage = "https://github.com/badass-data-science/forex-trade-simulation-inator"
+Repository = "https://github.com/badass-data-science/forex-trade-simulation-inator"
+Changelog = "https://github.com/badass-data-science/forex-trade-simulation-inator/blob/main/CHANGELOG.md"
+Issues = "https://github.com/badass-data-science/forex-trade-simulation-inator/issues"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -33,3 +60,13 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["trade_simulator"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "trade_simulator/**",
+    "tests/**",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "pyproject.toml",
+]

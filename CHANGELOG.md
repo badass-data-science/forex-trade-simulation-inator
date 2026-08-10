@@ -25,9 +25,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   hardcode FX-specific conventions (the 5pm America/New_York swap/rollover
   boundary), and flagging that "rollover" here means the FX nightly swap
   charge, not a futures contract-to-contract rollover.
+- `trade_simulator/py.typed` (PEP 561 marker) so downstream type checkers
+  treat this package's inline type hints as authoritative.
+- PyPI-friendly `pyproject.toml` metadata: `readme`, `license`/
+  `license-files`, `authors`, `keywords`, `classifiers`, and `[project.urls]`
+  (Homepage/Repository/Changelog/Issues), plus an explicit
+  `[tool.hatch.build.targets.sdist]` include list so the source
+  distribution ships only package/test/doc files, not local dev cruft.
 
 ### Changed
 
 - README "Usage" section expanded from a single short example into full
   per-argument documentation (type, shape, meaning, and defaults) for every
   function in `trade_simulator.backtest` and `trade_simulator.portfolio`.
+- Version set to `0.0.1` (was `0.1.0`) ahead of an eventual first PyPI
+  release; not published to PyPI as part of this change.
