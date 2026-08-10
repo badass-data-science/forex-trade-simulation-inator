@@ -13,7 +13,7 @@ a placeholder.
 ## Installation
 
 ```
-uv sync --all-extras   # or: pip install -e ".[dev]"
+pip install -e ".[dev]"
 ```
 
 Requires Python >= 3.11. No credentials, network access, or external
