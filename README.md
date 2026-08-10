@@ -9,13 +9,6 @@
 A cost-aware trade backtest simulator, deliberately isolated from any
 particular model, training pipeline, or data source.
 
-## Status
-
-Extracted from a sibling project (`forex-strategy`, part of a longer-running
-forex pair-screening investigation) — `src/trade_simulator/backtest.py` and
-`src/trade_simulator/portfolio.py` are the real, in-use simulator code, not
-a placeholder.
-
 ## Installation
 
 ```
