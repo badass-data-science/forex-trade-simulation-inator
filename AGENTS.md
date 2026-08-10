@@ -11,18 +11,22 @@ full design rationale.
 
 ## Current status
 
-This repo is freshly scaffolded and does not yet contain the simulator code.
-The code is being extracted from a sibling project's `forex_strategy.backtest`
-module (a cost-aware trade simulator originally built inside a longer-running
-forex pair-screening investigation) plus its companion portfolio-analysis
-module. If you're picking this up before that extraction has happened, the
-next real step is landing that code here, not building something new from
-scratch.
+The extraction is done. `trade_simulator/backtest.py` and
+`trade_simulator/portfolio.py` were pulled out of a sibling project's
+`forex_strategy.backtest`/`forex_strategy.portfolio` modules (a cost-aware
+trade simulator originally built inside a longer-running forex
+pair-screening investigation), with `count_rollovers_crossed` copied in as a
+small, dependency-free function rather than imported from that project.
+`predicted_classes_to_positions` deliberately did NOT move — it hard-codes a
+specific 3-class labeling convention and stayed behind as glue code in
+`forex_strategy.backtest`. See the design principles below for why.
 
-## Design principles to preserve during extraction
+The sibling project (`forex-strategy`, and the forex-ML scripts that call
+into it) now depends on this repo as an editable path dependency and calls
+`trade_simulator.backtest.simulate_trades`/`trade_simulator.portfolio.*`
+directly, alongside its own `forex_strategy.backtest.predicted_classes_to_positions`.
 
-These were deliberately settled before any code moved, specifically to keep
-this repo reusable by tools that don't exist yet:
+## Design principles to preserve going forward
 
 - **The seam is `positions`, not predictions.** The simulator takes an
   already-decided directional call per row (`+1`/`0`/`-1`, or a sized

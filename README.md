@@ -5,11 +5,37 @@ particular model, training pipeline, or data source.
 
 ## Status
 
-Newly scaffolded. The actual simulator code is being extracted from a
-sibling project (`forex-strategy`, part of a longer-running forex
-pair-screening investigation) and has not landed here yet — this repo
-currently holds only project scaffolding (license, changelog, contributor
-guidance).
+Extracted from a sibling project (`forex-strategy`, part of a longer-running
+forex pair-screening investigation) — `trade_simulator/backtest.py` and
+`trade_simulator/portfolio.py` are the real, in-use simulator code, not a
+placeholder.
+
+## Installation
+
+```
+uv sync --all-extras   # or: pip install -e ".[dev]"
+```
+
+Requires Python >= 3.11. No credentials, network access, or external
+services needed to install, run, or test.
+
+## Usage
+
+```python
+from trade_simulator.backtest import simulate_trades
+
+result = simulate_trades(
+    positions,             # +1/0/-1 per row -- decided by YOUR model/strategy
+    long_raw_return_pct, short_raw_return_pct,  # each side's own outcome
+    spread, price,
+)
+print(result.net_pnl_pct, result.win_rate)
+```
+
+See `trade_simulator/backtest.py`'s docstrings for the full argument set
+(swap/rollover cost, position sizing, flatten-before-rollover), and
+`trade_simulator/portfolio.py` for combining several instruments' results
+into portfolio-level Sharpe/drawdown/correlation stats.
 
 ## Design intent
 
@@ -26,13 +52,14 @@ calls — without needing to know or care which one produced the positions
 it's handed. Translating a specific model's output into a `positions` array
 is the calling code's job, not this repo's.
 
-Planned scope, once extracted:
-- Single-instrument trade simulation: entries/exits, spread cost, optional
-  swap/rollover cost, position sizing — producing per-trade and aggregate
-  P&L.
-- Portfolio-level analysis across multiple instruments: bucketing per-trade
-  P&L into daily P&L, Sharpe ratio, max drawdown, and pairwise correlation
-  between instruments' daily P&L (the diversification signature).
+In scope:
+- Single-instrument trade simulation (`trade_simulator/backtest.py`):
+  entries/exits, spread cost, optional swap/rollover cost, position sizing —
+  producing per-trade and aggregate P&L.
+- Portfolio-level analysis (`trade_simulator/portfolio.py`) across multiple
+  instruments: bucketing per-trade P&L into daily P&L, Sharpe ratio, max
+  drawdown, and pairwise correlation between instruments' daily P&L (the
+  diversification signature).
 
 Deliberately **out of scope**, and expected to stay in whichever project
 trains the model instead: prediction-to-position adapters tied to a
