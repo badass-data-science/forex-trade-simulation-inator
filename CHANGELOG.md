@@ -20,3 +20,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `pairwise_correlation`, extracted verbatim from the same sibling project
   (no changes needed — it never depended on anything outside this repo).
 - Full test coverage for both modules ported alongside the code (36 tests).
+- README "Generality beyond forex" section and a matching AGENTS.md section
+  noting which parts of the simulator are asset-agnostic versus which
+  hardcode FX-specific conventions (the 5pm America/New_York swap/rollover
+  boundary), and flagging that "rollover" here means the FX nightly swap
+  charge, not a futures contract-to-contract rollover.
+
+### Changed
+
+- README "Usage" section expanded from a single short example into full
+  per-argument documentation (type, shape, meaning, and defaults) for every
+  function in `trade_simulator.backtest` and `trade_simulator.portfolio`.
