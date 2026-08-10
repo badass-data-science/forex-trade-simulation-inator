@@ -57,6 +57,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   The import name (`trade_simulator`) and its public API are unchanged.
 - README installation instructions switched from `uv sync` to
   `pip install -e ".[dev]"`.
+- Removed the `python_version = "3.11"` pin from `[tool.mypy]`. CI caught
+  this: pinning forced mypy to reject PEP 695 `type` statement syntax in
+  *any* file it parses, including third-party stub files -- numpy 2.5.2
+  (resolved unpinned on the 3.12/3.13 CI jobs, while 3.11 fell back to
+  2.4.6, numpy's last release with 3.11 wheels) ships stubs using that
+  syntax, so the 3.12/3.13 jobs failed on numpy's own stubs, not on this
+  repo's code. mypy now defaults to whichever interpreter runs it, matching
+  each CI matrix entry.
 - `[tool.mypy]` set to `strict = true` (previously only
   `ignore_missing_imports`/`warn_unused_ignores`); codebase already passed
   cleanly under strict mode, so this is a config tightening with no source
